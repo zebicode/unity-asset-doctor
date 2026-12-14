@@ -28,6 +28,36 @@ export interface AudioMetadata {
   durationSeconds?: number;
 }
 
+export interface UnityAudioImport {
+  kind: 'audio';
+  /** 'Default' plus every platform whose override is enabled. */
+  platforms: {
+    platform: string;
+    /** 0 = PCM, 1 = Vorbis, 2 = ADPCM, ... (AudioCompressionFormat) */
+    compressionFormat: number;
+    /** 0 = Preserve, 1 = Optimize, 2 = Override */
+    sampleRateSetting: number;
+    sampleRateOverride: number;
+  }[];
+}
+
+export interface UnityTextureImport {
+  kind: 'texture';
+  /** 0 = Default, 8 = Sprite, ... (TextureImporterType) */
+  textureType: number;
+  /** 0 = None, 1 = ToNearest, 2 = ToLarger, 3 = ToSmaller */
+  npotScale: number;
+  /** 'Default' plus every platform whose override is enabled. */
+  platforms: {
+    platform: string;
+    maxTextureSize: number;
+    /** 0 = None (uncompressed), 1+ = compressed */
+    compression: number;
+  }[];
+}
+
+export type UnityImport = UnityAudioImport | UnityTextureImport;
+
 export interface ScannedAsset {
   absolutePath: string;
   relativePath: string;
@@ -38,6 +68,8 @@ export interface ScannedAsset {
   hash?: string;
   image?: ImageMetadata;
   audio?: AudioMetadata;
+  /** Import settings from the sibling Unity .meta file, when there is one. */
+  unity?: UnityImport;
 }
 
 export interface AuditIssue {

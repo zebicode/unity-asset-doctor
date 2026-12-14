@@ -11,6 +11,7 @@ import { scanDirectory } from '../scanner.js';
 import { populateDuplicateHashes } from '../analyzers/hash.js';
 import { analyzeImage } from '../analyzers/image.js';
 import { analyzeAudio } from '../analyzers/audio.js';
+import { readUnityImport } from '../analyzers/unity.js';
 import { checkDuplicates } from './duplicates.js';
 import { checkTextures } from './textures.js';
 import { checkAudio } from './audio.js';
@@ -60,6 +61,9 @@ async function analyzeAssetsInBatches(
     await Promise.all(
       batch.map(async (asset) => {
         if (asset.sizeBytes === 0) return;
+        if (asset.category === 'image' || asset.category === 'audio') {
+          asset.unity = await readUnityImport(asset.absolutePath);
+        }
         if (asset.category === 'image') {
           asset.image = await analyzeImage(
             asset.absolutePath,
