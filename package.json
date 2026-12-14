@@ -1,0 +1,48 @@
+{
+  "name": "asset-doctor",
+  "version": "0.1.0",
+  "description": "Engine-independent game asset auditor & pipeline doctor for Unity, Godot, Unreal, and Web games.",
+  "type": "module",
+  "bin": {
+    "asset-doctor": "./dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/cli.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "gamedev",
+    "game-assets",
+    "unity",
+    "godot",
+    "unreal",
+    "cli",
+    "audit",
+    "textures",
+    "audio",
+    "optimization"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "commander": "^13.1.0",
+    "picocolors": "^1.1.1",
+    "sharp": "^0.34.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.8"
+  }
+}
