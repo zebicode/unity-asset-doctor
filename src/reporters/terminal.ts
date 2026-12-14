@@ -45,7 +45,7 @@ export function renderTerminalReport(
 
   lines.push('');
   lines.push(
-    pc.bold(pc.cyan('  ASSET DOCTOR')) +
+    pc.bold(pc.cyan('  UNITY ASSET DOCTOR')) +
       pc.dim(` v${report.toolVersion}`) +
       pc.dim(`  •  ${report.durationMs}ms`)
   );

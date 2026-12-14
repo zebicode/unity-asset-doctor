@@ -93,7 +93,7 @@ export function renderHtmlReport(report: AuditReport): string {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Asset Doctor Report — ${escapeHtml(report.rootDir)}</title>
+  <title>Unity Asset Doctor Report — ${escapeHtml(report.rootDir)}</title>
   <style>
     :root {
       --bg: #0b0f17;
@@ -255,7 +255,7 @@ export function renderHtmlReport(report: AuditReport): string {
   <div class="container">
     <header>
       <div>
-        <h1><span>Asset Doctor</span> Audit Report</h1>
+        <h1><span>Unity Asset Doctor</span> Audit Report</h1>
         <div class="subtitle">${escapeHtml(report.rootDir)}</div>
       </div>
       <div class="subtitle">v${escapeHtml(report.toolVersion)} · ${escapeHtml(report.timestamp.replace('T', ' ').slice(0, 19))} UTC · ${report.durationMs}ms</div>

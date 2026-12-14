@@ -13,9 +13,9 @@ import type { AuditConfig } from './types.js';
 const program = new Command();
 
 program
-  .name('asset-doctor')
+  .name('unity-asset-doctor')
   .description(
-    'Engine-independent game asset auditor for Unity, Godot, Unreal, and Web games'
+    'Game asset auditor that reads Unity import settings (also works on any asset folder)'
   )
   .version(TOOL_VERSION);
 
@@ -65,7 +65,7 @@ program
 
     if (opts.html) {
       const htmlPath = resolve(
-        typeof opts.html === 'string' ? opts.html : 'asset-doctor-report.html'
+        typeof opts.html === 'string' ? opts.html : 'unity-asset-doctor-report.html'
       );
       await writeFile(htmlPath, renderHtmlReport(report), 'utf-8');
       if (opts.json !== true) {

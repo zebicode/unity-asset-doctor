@@ -1,36 +1,47 @@
 {
-  "name": "asset-doctor",
+  "name": "unity-asset-doctor",
   "version": "0.1.0",
-  "description": "Engine-independent game asset auditor & pipeline doctor for Unity, Godot, Unreal, and Web games.",
+  "description": "Finds the assets that make your Unity build bigger, by reading the import settings Unity actually uses. Also audits plain asset folders.",
   "type": "module",
   "bin": {
-    "asset-doctor": "./dist/cli.js"
+    "unity-asset-doctor": "./dist/cli.js"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "build": "tsc",
     "dev": "tsx src/cli.ts",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run build && npm test"
   },
   "keywords": [
+    "unity",
+    "unity3d",
     "gamedev",
     "game-assets",
-    "unity",
-    "godot",
-    "unreal",
+    "texture-compression",
+    "audio",
+    "build-size",
     "cli",
     "audit",
-    "textures",
-    "audio",
     "optimization"
   ],
+  "author": "zebicode",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zebicode/unity-asset-doctor.git"
+  },
+  "homepage": "https://github.com/zebicode/unity-asset-doctor#readme",
+  "bugs": {
+    "url": "https://github.com/zebicode/unity-asset-doctor/issues"
+  },
   "engines": {
     "node": ">=20.0.0"
   },

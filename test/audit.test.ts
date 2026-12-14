@@ -34,7 +34,7 @@ function createWavBuffer(sampleRate: number, durationSec: number, channels = 1, 
   return buf;
 }
 
-describe('Asset Doctor Audit Engine', () => {
+describe('Unity Asset Doctor audit engine', () => {
   let fixtureDir: string;
 
   beforeAll(async () => {

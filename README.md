@@ -1,22 +1,19 @@
-# Asset Doctor
+# Unity Asset Doctor
 
-Engine-independent game asset auditor & pipeline doctor for **Unity**, **Godot**, **Unreal**, **Phaser**, and custom game engines.
+[![CI](https://github.com/zebicode/unity-asset-doctor/actions/workflows/ci.yml/badge.svg)](https://github.com/zebicode/unity-asset-doctor/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-## Features
+**Finds the assets that make your Unity build bigger, by reading the import settings Unity actually uses.**
 
-- **Exact Duplicate Detection** — Streaming SHA-256 hashing (size-grouped to skip unnecessary disk I/O).
-- **Texture Health Checks** — Detects oversized textures, Non-Power-of-Two (NPOT) dimensions, unused opaque alpha channels, and raw source formats (`.psd`, `.bmp`, `.tga`, `.tiff`).
-- **Audio Pipeline Checks** — Native zero-dependency WAV/OGG header inspection to flag long/large uncompressed `.wav` files and excessive sample rates (`> 48 kHz`).
-- **Cross-Platform Safety** — Catches empty `0`-byte files, huge files, and filenames with spaces or non-ASCII characters.
-- **Actionable Reports** — Colorized terminal summary with Health Score & estimated build savings, standalone interactive dark-mode HTML dashboard, and CI-friendly JSON output.
+Most asset checkers look at the file on disk. In Unity that is the wrong file to look at:
+every asset has a `.meta` file with import settings, and Unity compresses and resizes on
+import. Unity Asset Doctor reads those settings and judges what the **build** will contain,
+per platform. It also works on any plain asset folder (Godot, web, custom engines), where it
+falls back to checking the files themselves.
 
-## Unity-aware
+## What it catches in a Unity project
 
-In a Unity project, the file on disk is not what ships: every asset has a `.meta`
-file with import settings, and Unity compresses and resizes on import. Asset Doctor
-reads those settings and judges what the **build** will contain, per platform:
-
-| Asset | Plain file check | With Unity import settings |
+| Asset | A plain file checker says | Unity Asset Doctor says |
 |---|---|---|
 | 3-minute WAV, Compression Format **Vorbis** | ❌ "uncompressed, save 26 MB" | ✅ fine: Unity ships Vorbis (large source noted as info) |
 | Same WAV with an **Android PCM** override | ❌ | ❌ "imported as PCM for Android", fix it in the import settings |
@@ -25,27 +22,53 @@ reads those settings and judges what the **build** will contain, per platform:
 | 300×120 sprite | ❌ "not power of two" | ✅ fine: Unity compresses it (DXT5) |
 | 302×122 sprite | ❌ "not power of two" | ❌ **not a multiple of 4: Unity keeps it uncompressed (RGBA32)** |
 
-Every row was checked against what Unity 6 actually imports. App icons
-(`*.appiconset`, `mipmap-*dpi`, `ic_launcher`) and Apple `@2x`/`@3x` names are never
-flagged, and a folder with a space in its name is reported once, not once per file.
+Every row was checked against what Unity 6 actually imports in an empty project.
 
-Outside Unity (no `.meta` files), the plain file checks apply.
+The last row is the one people miss: block compression (DXT/BC, ETC2, ASTC) works on 4×4
+pixel blocks, so a sprite whose width or height is not a multiple of 4 silently stays
+uncompressed, using 4–8× the memory.
 
 ## Usage
 
+Needs Node.js 20 or newer. Point it at your project's `Assets` folder:
+
 ```bash
-# Audit current directory
-npx asset-doctor
+# Audit a Unity project
+npx unity-asset-doctor ./MyGame/Assets
 
-# Audit a specific project folder and generate an HTML dashboard
-npx asset-doctor audit ./my-game/assets --html report.html
+# Also write an interactive HTML report
+npx unity-asset-doctor ./MyGame/Assets --html report.html
 
-# CI/CD mode: fail build if error-level issues exist
-npx asset-doctor audit ./assets --fail-on-error --json audit.json
+# CI: fail the build on error-level findings, keep a JSON report
+npx unity-asset-doctor ./MyGame/Assets --fail-on-error --json audit.json
 
-# Generate a customizable .assetdoctorrc.json
-npx asset-doctor init
+# Create a .assetdoctorrc.json with the default limits, to tune them
+npx unity-asset-doctor init
 ```
+
+Options: `--max-texture <px>` (default 2048), `--max-file-mb <mb>` (default 10),
+`--no-pot` (skip power-of-two / multiple-of-4 checks), `--no-alpha`, `--no-naming`.
+
+## Checks
+
+| Rule | In a Unity project | On plain files |
+|---|---|---|
+| `audio-uncompressed-wav` | WAV imported as **PCM** on some platform | Long or large WAV/AIFF |
+| `audio-high-sample-rate` | Above 48 kHz after the Sample Rate setting | Above 48 kHz |
+| `texture-oversized` | Larger than the limit **after** Max Size, per platform | Larger than the limit |
+| `texture-not-block-compressible` | Imported size not a multiple of 4: stays uncompressed | — |
+| `texture-non-pot` | — (Unity rescales or compresses these) | Not a power of two |
+| `texture-uncompressed-format` | `.psd`/`.tga`/… noted as info (Unity converts them) | Source formats in the build folder |
+| `texture-unused-alpha` | Alpha channel that is fully opaque | same |
+| `duplicate-asset` | Byte-identical files | same |
+| `general-large-file` | Info if Unity compresses it on import | Files over the size limit |
+| `general-empty-file` | 0-byte files | same |
+| `general-unsafe-filename` | Spaces or non-ASCII in names; a folder is reported once | same |
+
+App icons (`*.appiconset`, `mipmap-*dpi`, `ic_launcher`) and Apple `@2x`/`@3x` names are
+never flagged: their sizes and names are fixed by the platform.
+
+`Library`, `Temp`, `Logs`, `.git` and similar folders are skipped.
 
 ## Development
 
@@ -54,3 +77,10 @@ npm install
 npm run build
 npm test
 ```
+
+The tests in `test/unity.test.ts` use `.meta` files generated by Unity 6 in an empty
+project (`test/fixtures/unity-meta`), so they check against real import settings.
+
+## License
+
+[MIT](LICENSE) © 2026 zebicode
