@@ -4,7 +4,7 @@
   "description": "Finds the assets that make your Unity build bigger, by reading the import settings Unity actually uses. Also audits plain asset folders.",
   "type": "module",
   "bin": {
-    "unity-asset-doctor": "./dist/cli.js"
+    "unity-asset-doctor": "dist/cli.js"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
