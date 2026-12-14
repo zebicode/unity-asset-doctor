@@ -30,20 +30,29 @@ uncompressed, using 4–8× the memory.
 
 ## Usage
 
-Needs Node.js 20 or newer. Point it at your project's `Assets` folder:
+Needs Node.js 20 or newer. Download and build it once:
+
+```bash
+git clone https://github.com/zebicode/unity-asset-doctor.git
+cd unity-asset-doctor
+npm install
+npm run build
+```
+
+Then point it at your project's `Assets` folder:
 
 ```bash
 # Audit a Unity project
-npx unity-asset-doctor ./MyGame/Assets
+node dist/cli.js ./MyGame/Assets
 
 # Also write an interactive HTML report
-npx unity-asset-doctor ./MyGame/Assets --html report.html
+node dist/cli.js ./MyGame/Assets --html report.html
 
 # CI: fail the build on error-level findings, keep a JSON report
-npx unity-asset-doctor ./MyGame/Assets --fail-on-error --json audit.json
+node dist/cli.js ./MyGame/Assets --fail-on-error --json audit.json
 
 # Create a .assetdoctorrc.json with the default limits, to tune them
-npx unity-asset-doctor init
+node dist/cli.js init
 ```
 
 Options: `--max-texture <px>` (default 2048), `--max-file-mb <mb>` (default 10),
