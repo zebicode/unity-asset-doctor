@@ -13,14 +13,14 @@ falls back to checking the files themselves.
 
 ## What it catches in a Unity project
 
-| Asset | A plain file checker says | Unity Asset Doctor says |
-|---|---|---|
-| 3-minute WAV, Compression Format **Vorbis** | ❌ "uncompressed, save 26 MB" | ✅ fine: Unity ships Vorbis (large source noted as info) |
-| Same WAV with an **Android PCM** override | ❌ | ❌ "imported as PCM for Android", fix it in the import settings |
-| 4096×8192 PNG, Max Size **2048** | ❌ "oversized" | ✅ fine: imported at 1024×2048 |
-| 4096×4096 PNG, Android override Max Size **4096** | ❌ | ❌ "4096×4096 for Android" |
-| 300×120 sprite | ❌ "not power of two" | ✅ fine: Unity compresses it (DXT5) |
-| 302×122 sprite | ❌ "not power of two" | ❌ **not a multiple of 4: Unity keeps it uncompressed (RGBA32)** |
+| Asset | A plain file checker | Unity Asset Doctor | What Unity actually does |
+|---|---|---|---|
+| 3-minute WAV, Compression Format Vorbis | "Uncompressed, save 26 MB" *(false alarm)* | No problem *(large source file noted as info)* | Ships it as Vorbis |
+| Same WAV with an Android override set to PCM | "Uncompressed" *(can't tell which platform)* | **"Imported as PCM for Android"** | Ships it uncompressed on Android |
+| 4096×8192 PNG, Max Size 2048 | "Oversized" *(false alarm)* | No problem | Imports it at 1024×2048 |
+| 4096×4096 PNG, Android override Max Size 4096 | "Oversized" *(can't tell which platform)* | **"4096×4096 for Android"** | Ships it at 4096×4096 on Android |
+| 300×120 sprite | "Not a power of two" *(false alarm)* | No problem | Compresses it (DXT5) |
+| 302×122 sprite | "Not a power of two" *(wrong reason)* | **"Not a multiple of 4: stays uncompressed"** | Keeps it uncompressed (RGBA32) |
 
 Every row was checked against what Unity 6 actually imports in an empty project.
 
